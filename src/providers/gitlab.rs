@@ -38,6 +38,26 @@ fn search_with(
     Ok(outcome)
 }
 
+#[derive(Deserialize)]
+struct GitlabProject {
+    path: String,
+    path_with_namespace: String,
+    description: Option<String>,
+    web_url: String,
+}
+
+impl GitlabProject {
+    fn into_match(self, query: &str) -> Match {
+        Match {
+            kind: MatchKind::Repository,
+            exact: names_equal(&self.path, query),
+            name: self.path_with_namespace,
+            detail: self.description,
+            url: Some(self.web_url),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,25 +98,5 @@ mod tests {
         .unwrap();
         assert!(matches!(result.status, Status::Unknown(_)));
         assert!(result.matched_kinds.is_empty());
-    }
-}
-
-#[derive(Deserialize)]
-struct GitlabProject {
-    path: String,
-    path_with_namespace: String,
-    description: Option<String>,
-    web_url: String,
-}
-
-impl GitlabProject {
-    fn into_match(self, query: &str) -> Match {
-        Match {
-            kind: MatchKind::Repository,
-            exact: names_equal(&self.path, query),
-            name: self.path_with_namespace,
-            detail: self.description,
-            url: Some(self.web_url),
-        }
     }
 }
